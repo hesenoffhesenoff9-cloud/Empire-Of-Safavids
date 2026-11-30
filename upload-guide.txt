@@ -1,0 +1,10 @@
+Empire of Safavids Android APK Project
+
+This project converts the Empire of Safavids game into an Android application.
+
+Game version: 3.13
+App name: Empire of Safavids
+Package ID: com.zunexstudios.empireofsafavids
+
+Build system: Capacitor
+APK build: GitHub Actions
