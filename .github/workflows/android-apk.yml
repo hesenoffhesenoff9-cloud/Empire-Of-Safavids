@@ -17,27 +17,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Prepare Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Prepare Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
-      - name: Extract game ZIP
+      - name: Install Android platform
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract game
         run: |
           unzip -q empire-of-safavids-v3_13.zip -d extracted
-          mkdir www
-          cp -r extracted/empire-of-safavids-v3_13/empire-of-safavids/. www/
+          mkdir -p www
+          cp -R extracted/empire-of-safavids-v3_13/empire-of-safavids/. www/
 
-      - name: Create Capacitor configuration
+      - name: Create package.json
         run: |
           cat > package.json <<'EOF'
           {
@@ -45,30 +51,38 @@ jobs:
             "version": "3.13.0",
             "private": true,
             "dependencies": {
-              "@capacitor/core": "^7.4.3",
-              "@capacitor/android": "^7.4.3"
+              "@capacitor/core": "7.4.3",
+              "@capacitor/android": "7.4.3"
             },
             "devDependencies": {
-              "@capacitor/cli": "^7.4.3"
+              "@capacitor/cli": "7.4.3"
             }
           }
           EOF
 
+      - name: Create Capacitor config
+        run: |
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.zunexstudios.empireofsafavids",
             "appName": "Empire of Safavids",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            },
+            "android": {
+              "allowMixedContent": true
+            }
           }
           EOF
 
-      - name: Install Capacitor
+      - name: Install dependencies
         run: npm install
 
-      - name: Generate Android project
+      - name: Add Android
         run: npx cap add android
 
-      - name: Sync game
+      - name: Sync Android
         run: npx cap sync android
 
       - name: Build APK
@@ -82,4 +96,5 @@ jobs:
         with:
           name: Empire-Of-Safavids-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           
